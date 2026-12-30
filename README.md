@@ -72,6 +72,17 @@ To install in editable mode with extra packages for development and testing with
 pip install -e .[dev,vscode]
 ```
 
+## Optional: faster conformer pruning with Mojo (experimental)
+
+Pruning uses RDKit by default. For ensembles of tens of thousands of conformers there is also a compiled [Mojo](https://mojolang.org) version that keeps the same conformers. It needs [pixi](https://pixi.sh) and Linux with glibc 2.34 or newer (Rocky/RHEL 8 is too old and needs a container).
+
+```
+pixi run -e mojo build-mojo
+pixi run -e mojo pytest tests/test_pruning.py
+```
+
+Then set `rms_backend='mojo'` in `Config` and run in the `mojo` environment.
+
 ## Updating an existing installation:
 If you have made changes to the example scripts or other files in this repository that you may want to keep, before updating you should first copy those files to a folder location outside this directory. If you are actively using this library but wish to try the latest version, having multiple versions of this repository in different difectory locations is an option. To update run:
 

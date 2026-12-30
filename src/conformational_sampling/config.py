@@ -16,6 +16,11 @@ class Config:
     # initial_rms_threshold: float = 0.6 # NOT NEEDED IN OPENBABEL IMPLEMENTATION
     max_connectivity_changes: int = 2
     pre_xtb_rms_threshold: float = 2.0
+    # superimpose conformers before measuring RMSD; aligned RMSDs are smaller, so
+    # lower pre_xtb_rms_threshold as well when turning this on
+    align_before_rms: bool = False
+    # 'rdkit', or 'mojo' for large ensembles (needs the pixi mojo environment)
+    rms_backend: str = 'rdkit'
     # max number of BFGS geometry optimization steps; low default for debugging speed
     max_dft_opt_steps: int = 2
     # number of cpus to use for each dft geometry optimization

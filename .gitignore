@@ -20,3 +20,6 @@ src/*.egg-info
 # pixi environments
 .pixi
 *.egg-info
+
+# compiled Mojo extension
+*.so

@@ -24,6 +24,7 @@ from conformational_sampling.metal_complexes import (
     OneLargeTwoSmallMonodentateTrigonalPlanar,
     TwoMonoOneBidentateSquarePlanar,
 )
+from conformational_sampling.pruning import unique_conformer_indices
 from conformational_sampling.utils import (
     num_cpus,
     pybel_mol_to_stk_mol,
@@ -93,15 +94,15 @@ class ConformerEnsembleOptimizer:
         rdkit_mols = {i: Chem.RemoveHs(conformer.stages[stage].to_rdkit_mol())
                       for i, conformer in enumerate(self.conformers)
                       if stage in conformer.stages}
-        unique_indices = []
-        for i, rdkit_mol in rdkit_mols.items():
-            for j in unique_indices:
-                if Chem.AllChem.CalcRMS(rdkit_mol, rdkit_mols[j]) < self.config.pre_xtb_rms_threshold:
-                    break
-            else: # should only get here when conformer is sufficiently unique
-                unique_indices.append(i)
-        
-        return unique_indices
+        ids = list(rdkit_mols)
+        unique = unique_conformer_indices(
+            rdkit_mols.values(),
+            self.config.pre_xtb_rms_threshold,
+            align=self.config.align_before_rms,
+            backend=self.config.rms_backend,
+            num_workers=self.config.num_cpus,
+        )
+        return [ids[i] for i in unique]
 
     def optimize(self):
         with ProcessPoolExecutor(max_workers=self.config.num_cpus) as executor:

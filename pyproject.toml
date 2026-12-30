@@ -46,6 +46,9 @@ vscode = [
 [project.urls]
 Homepage = "https://github.com/ZimmermanGroup/py-conformational-sampling"
 
+[tool.setuptools.package-data]
+"conformational_sampling.mojo" = ["*.mojo", "*.so"]
+
 [tool.pytest.ini_options]
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
@@ -64,7 +67,23 @@ py-conformational-sampling = { path = ".", editable = true }
 [tool.pixi.system-requirements]
 linux = "3.10"
 
+[tool.pixi.feature.mojo]
+channels = ["https://conda.modular.com/max", "conda-forge"]
+
+[tool.pixi.feature.mojo.system-requirements]
+libc = "2.34"
+
+[tool.pixi.feature.mojo.dependencies]
+mojo = "==1.3.0"
+max-core = "==26.8.0" # provides max.algorithm.parallelize and GPU support
+
+[tool.pixi.feature.mojo.tasks.build-mojo]
+# x86-64-v3 (Haswell and newer) rather than whichever CPU does the build
+cmd = "mojo build prune_mojo.mojo --emit shared-lib --target-cpu x86-64-v3 -o prune_mojo.so"
+cwd = "src/conformational_sampling/mojo"
+
 [tool.pixi.environments]
+mojo = { features = ["mojo"] }
 default = { solve-group = "default" }
 dev = { features = ["dev"], solve-group = "default" }
 vscode = { features = ["vscode"], solve-group = "default" }
